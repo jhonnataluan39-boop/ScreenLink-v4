@@ -1,10 +1,12 @@
 
-name: Build ScreenLink Teal
+name: Build ScreenLink APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    branches:
+      - main
+      - master
 
 permissions:
   contents: read
@@ -14,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Baixar repositório
         uses: actions/checkout@v4
 
       - name: Configurar Java
@@ -28,9 +30,18 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Verificar arquivo ZIP
+        run: |
+          ls -la
+          test -f ScreenLink-Teal-Theme-Fix.zip
+
       - name: Extrair projeto
         run: |
-          unzip -o ScreenLink-Teal-Fix-Kotlin.zip -d extracted
+          unzip -o ScreenLink-Teal-Theme-Fix.zip -d extracted
+
+      - name: Verificar projeto
+        run: |
+          find extracted -name settings.gradle -o -name settings.gradle.kts
 
       - name: Compilar APK
         run: |
@@ -39,6 +50,6 @@ jobs:
       - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
-          name: ScreenLink-Teal-APK
-          path: extracted/ScreenLink/app/build/outputs/apk/debug/app-debug.apk
+          name: ScreenLink-APK
+          path: extracted/ScreenLink/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
